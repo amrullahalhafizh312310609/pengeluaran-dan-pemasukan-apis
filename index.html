@@ -1,0 +1,1448 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Laporan Keuangan</title>
+    <meta name="color-scheme" content="dark light" />
+    <style>
+      :root{
+        --bg0:#060712;
+        --bg1:#0a1023;
+        --panel:rgba(255,255,255,.055);
+        --panel2:rgba(255,255,255,.075);
+        --stroke:rgba(255,255,255,.10);
+        --stroke2:rgba(255,255,255,.18);
+        --text:rgba(255,255,255,.92);
+        --muted:rgba(255,255,255,.68);
+        --muted2:rgba(255,255,255,.52);
+        --good:#2fe7a5;
+        --bad:#ff4d7d;
+        --warn:#ffd37a;
+        --acc:#e7c37c;
+        --acc2:#22d3ee;
+        --shadow:0 24px 90px rgba(0,0,0,.65);
+        --shadow2:0 12px 40px rgba(0,0,0,.55);
+        --r14:14px;
+        --r18:18px;
+        --r22:22px;
+        --r26:26px;
+        --mono:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        --sans:ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      }
+
+      *{box-sizing:border-box}
+      html,body{height:100%}
+      body{
+        margin:0;
+        font-family:var(--sans);
+        color:var(--text);
+        background:
+          radial-gradient(900px 540px at 14% 10%, rgba(231,195,124,.18), transparent 58%),
+          radial-gradient(900px 540px at 86% 12%, rgba(34,211,238,.20), transparent 58%),
+          radial-gradient(900px 760px at 55% 110%, rgba(47,231,165,.11), transparent 56%),
+          conic-gradient(from 220deg at 50% 40%, rgba(255,77,125,.06), rgba(34,211,238,.06), rgba(231,195,124,.06), rgba(47,231,165,.06), rgba(255,77,125,.06)),
+          linear-gradient(180deg, var(--bg0), var(--bg1));
+      }
+      body::before{
+        content:"";
+        position:fixed;
+        inset:0;
+        pointer-events:none;
+        background:
+          radial-gradient(circle at 20% 25%, rgba(255,255,255,.10), transparent 45%),
+          radial-gradient(circle at 70% 35%, rgba(255,255,255,.07), transparent 45%),
+          radial-gradient(circle at 45% 80%, rgba(255,255,255,.06), transparent 52%);
+        mix-blend-mode: overlay;
+        opacity:.35;
+      }
+
+      a{color:inherit}
+      .wrap{
+        max-width:1220px;
+        margin:0 auto;
+        padding:22px 18px 38px;
+      }
+
+      .top{
+        position:sticky;
+        top:14px;
+        z-index:10;
+        display:flex;
+        gap:14px;
+        align-items:center;
+        justify-content:space-between;
+        margin-bottom:16px;
+        padding:14px 14px;
+        border-radius:var(--r26);
+        border:1px solid rgba(255,255,255,.10);
+        background:
+          radial-gradient(360px 220px at 12% 0%, rgba(231,195,124,.14), transparent 60%),
+          radial-gradient(360px 220px at 88% 0%, rgba(34,211,238,.14), transparent 60%),
+          linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+        box-shadow: var(--shadow2);
+        backdrop-filter: blur(16px);
+      }
+
+      .brand{
+        display:flex;
+        flex-direction:column;
+        gap:8px;
+        min-width: 260px;
+      }
+
+      .brand h1{
+        margin:0;
+        font-size:20px;
+        letter-spacing:.2px;
+        font-weight:780;
+        line-height:1.1;
+      }
+
+      .brand .sub{
+        display:flex;
+        gap:10px;
+        flex-wrap:wrap;
+        color:var(--muted);
+        font-size:12.5px;
+      }
+
+      .pill{
+        display:inline-flex;
+        gap:8px;
+        align-items:center;
+        border:1px solid rgba(255,255,255,.12);
+        background: rgba(0,0,0,.18);
+        padding:7px 10px;
+        border-radius:999px;
+        backdrop-filter: blur(12px);
+        box-shadow:0 1px 0 rgba(255,255,255,.08) inset;
+      }
+
+      .dot{width:8px;height:8px;border-radius:50%}
+      .dot.good{background:var(--good)}
+      .dot.bad{background:var(--bad)}
+      .dot.acc{background:linear-gradient(135deg,var(--acc),var(--acc2))}
+
+      .actions{
+        display:flex;
+        gap:10px;
+        flex-wrap:wrap;
+        justify-content:flex-end;
+        align-items:center;
+      }
+
+      button, input, select{
+        font:inherit;
+        color:inherit;
+      }
+
+      .btn{
+        border:1px solid rgba(255,255,255,.12);
+        background:
+          radial-gradient(120px 70px at 20% 0%, rgba(255,255,255,.10), transparent 62%),
+          linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.04));
+        padding:10px 12px;
+        border-radius:14px;
+        cursor:pointer;
+        transition: transform .12s ease, border-color .12s ease, filter .12s ease;
+        box-shadow:0 1px 0 rgba(255,255,255,.08) inset, var(--shadow2);
+      }
+      .btn:hover{transform: translateY(-1px); border-color:rgba(255,255,255,.22); filter:saturate(1.08)}
+      .btn:active{transform: translateY(0px); filter:saturate(1)}
+      .btn.primary{
+        border-color: rgba(34,211,238,.35);
+        background:
+          radial-gradient(160px 90px at 18% 0%, rgba(34,211,238,.22), transparent 60%),
+          radial-gradient(220px 140px at 88% 0%, rgba(231,195,124,.18), transparent 62%),
+          linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.04));
+      }
+      .btn.danger{
+        border-color: rgba(255,77,125,.40);
+        background:
+          radial-gradient(160px 90px at 18% 0%, rgba(255,77,125,.18), transparent 62%),
+          linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.04));
+      }
+      .btn.subtle{
+        box-shadow: 0 1px 0 rgba(255,255,255,.08) inset;
+      }
+
+      .grid{
+        display:grid;
+        grid-template-columns: 1.28fr .72fr;
+        gap:16px;
+      }
+      @media (max-width: 980px){
+        .grid{grid-template-columns:1fr}
+        .top{align-items:flex-start; flex-direction:column}
+        .actions{justify-content:flex-start}
+      }
+
+      .card{
+        border-radius:var(--r26);
+        border:1px solid rgba(255,255,255,.10);
+        background:
+          radial-gradient(420px 260px at 12% 0%, rgba(231,195,124,.08), transparent 62%),
+          radial-gradient(420px 260px at 88% 0%, rgba(34,211,238,.08), transparent 62%),
+          linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.03));
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(16px);
+        overflow:hidden;
+      }
+
+      .cardHead{
+        padding: 16px 18px 12px;
+        display:flex;
+        align-items:flex-end;
+        justify-content:space-between;
+        gap:12px;
+        border-bottom:1px solid rgba(255,255,255,.08);
+      }
+      .cardHead h2{
+        margin:0;
+        font-size:13px;
+        letter-spacing:.26px;
+        color:rgba(255,255,255,.84);
+        font-weight:800;
+        text-transform:uppercase;
+      }
+      .cardHead .muted{
+        color:var(--muted);
+        font-size:12px;
+      }
+      .cardBody{padding: 16px 18px 18px}
+
+      .kpis{
+        display:grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap:12px;
+      }
+      @media (max-width: 900px){
+        .kpis{grid-template-columns: repeat(2, minmax(0, 1fr))}
+      }
+      @media (max-width: 560px){
+        .kpis{grid-template-columns:1fr}
+      }
+      .kpi{
+        border:1px solid rgba(255,255,255,.10);
+        border-radius:var(--r22);
+        padding:14px 14px 12px;
+        background:
+          radial-gradient(160px 120px at 16% 0%, rgba(255,255,255,.08), transparent 62%),
+          linear-gradient(180deg, rgba(0,0,0,.22), rgba(0,0,0,.12));
+        box-shadow:0 1px 0 rgba(255,255,255,.08) inset;
+        display:flex;
+        flex-direction:column;
+        gap:8px;
+      }
+      .kpi .label{
+        color:var(--muted);
+        font-size:12px;
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:10px;
+      }
+      .kpi .value{
+        font-size:18px;
+        font-weight:820;
+        letter-spacing:.2px;
+        line-height:1.15;
+      }
+      .kpi .hint{
+        font-size:12px;
+        color:var(--muted2);
+      }
+      .kpi.good .value{color:rgba(47,231,165,.95)}
+      .kpi.bad .value{color:rgba(255,77,125,.95)}
+      .kpi.acc .value{
+        background: linear-gradient(135deg, rgba(231,195,124,.96), rgba(34,211,238,.92));
+        -webkit-background-clip:text;
+        background-clip:text;
+        color:transparent;
+      }
+      .kpi.neutral .value{color:rgba(255,255,255,.90)}
+
+      .row{
+        display:flex;
+        gap:12px;
+        flex-wrap:wrap;
+        align-items:flex-end;
+      }
+      .row > *{flex: 1 1 auto}
+
+      .field{
+        display:flex;
+        flex-direction:column;
+        gap:6px;
+        min-width: 170px;
+      }
+      .field label{
+        font-size:12px;
+        color:var(--muted);
+      }
+      .input, .select{
+        border:1px solid rgba(255,255,255,.12);
+        background:rgba(0,0,0,.22);
+        border-radius:16px;
+        padding:10px 12px;
+        outline:none;
+        transition: border-color .12s ease, background .12s ease, transform .12s ease;
+        box-shadow:0 1px 0 rgba(255,255,255,.06) inset;
+      }
+      .input:focus, .select:focus{
+        border-color: rgba(34,211,238,.55);
+        background:rgba(0,0,0,.26);
+        transform: translateY(-1px);
+      }
+      .mono{font-family:var(--mono)}
+
+      .split{
+        display:grid;
+        grid-template-columns: 1fr 1fr;
+        gap:12px;
+      }
+      @media (max-width: 720px){
+        .split{grid-template-columns:1fr}
+      }
+
+      .charts{
+        display:grid;
+        grid-template-columns: 1.38fr .62fr;
+        gap:12px;
+        margin-top:12px;
+      }
+      @media (max-width: 720px){
+        .charts{grid-template-columns:1fr}
+      }
+
+      .chartCard{
+        border:1px solid rgba(255,255,255,.10);
+        background:
+          radial-gradient(260px 200px at 14% 0%, rgba(231,195,124,.08), transparent 62%),
+          radial-gradient(260px 200px at 86% 0%, rgba(34,211,238,.08), transparent 62%),
+          linear-gradient(180deg, rgba(0,0,0,.22), rgba(0,0,0,.12));
+        border-radius:var(--r22);
+        padding:12px 12px 10px;
+        position:relative;
+        overflow:hidden;
+      }
+      .chartTitle{
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:10px;
+        margin-bottom:10px;
+      }
+      .chartTitle .t{
+        font-size:12px;
+        color:rgba(255,255,255,.82);
+        font-weight:800;
+        letter-spacing:.2px;
+      }
+      .chartTitle .m{
+        font-size:12px;
+        color:var(--muted);
+      }
+      canvas{width:100%; height:210px; display:block}
+      .mini canvas{height:210px}
+      .donut canvas{height:210px}
+
+      .tableWrap{
+        overflow:auto;
+        border-radius:var(--r22);
+        border:1px solid rgba(255,255,255,.10);
+        background:rgba(0,0,0,.18);
+      }
+      table{
+        width:100%;
+        border-collapse:separate;
+        border-spacing:0;
+        min-width: 720px;
+      }
+      thead th{
+        position:sticky;
+        top:0;
+        background:rgba(8,10,20,.86);
+        backdrop-filter: blur(12px);
+        border-bottom:1px solid rgba(255,255,255,.08);
+        font-size:12px;
+        color:var(--muted);
+        text-align:left;
+        padding:12px 12px;
+        letter-spacing:.2px;
+        z-index:1;
+      }
+      tbody td{
+        padding:12px 12px;
+        border-bottom:1px solid rgba(255,255,255,.06);
+        font-size:13px;
+        color:rgba(255,255,255,.86);
+        vertical-align:top;
+      }
+      tbody tr:hover td{background:rgba(255,255,255,.03)}
+      td.right{text-align:right}
+      td.bad{color:rgba(255,77,125,.96)}
+      td.good{color:rgba(47,231,165,.96)}
+      .tag{
+        display:inline-flex;
+        padding:4px 10px;
+        border-radius:999px;
+        border:1px solid rgba(255,255,255,.12);
+        background:rgba(255,255,255,.06);
+        font-size:12px;
+        color:rgba(255,255,255,.80);
+      }
+      .mutedText{color:var(--muted)}
+      .small{font-size:12px}
+
+      .empty{
+        padding:18px;
+        color:var(--muted);
+        font-size:13px;
+      }
+
+      dialog{
+        border:none;
+        padding:0;
+        border-radius: 24px;
+        width:min(640px, calc(100% - 24px));
+        color:var(--text);
+        background:
+          radial-gradient(520px 280px at 16% 0%, rgba(231,195,124,.18), transparent 62%),
+          radial-gradient(520px 280px at 88% 0%, rgba(34,211,238,.16), transparent 62%),
+          linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.04));
+        box-shadow: 0 34px 110px rgba(0,0,0,.75);
+        border:1px solid rgba(255,255,255,.14);
+        backdrop-filter: blur(18px);
+      }
+      dialog::backdrop{
+        background: rgba(0,0,0,.58);
+        backdrop-filter: blur(5px);
+      }
+      .modalHead{
+        padding:16px 18px 12px;
+        border-bottom:1px solid rgba(255,255,255,.08);
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:10px;
+      }
+      .modalHead h3{
+        margin:0;
+        font-size:14px;
+        letter-spacing:.2px;
+        font-weight:820;
+      }
+      .modalBody{padding: 14px 18px 18px}
+      .modalFoot{
+        padding: 0 18px 18px;
+        display:flex;
+        gap:10px;
+        justify-content:flex-end;
+        flex-wrap:wrap;
+      }
+      .btn.link{
+        background:transparent;
+        box-shadow:none;
+      }
+
+      .toast{
+        position:fixed;
+        bottom:18px;
+        left:50%;
+        transform: translateX(-50%);
+        background:rgba(0,0,0,.58);
+        border:1px solid rgba(255,255,255,.12);
+        color:rgba(255,255,255,.9);
+        padding:10px 12px;
+        border-radius:999px;
+        box-shadow: 0 18px 70px rgba(0,0,0,.65);
+        backdrop-filter: blur(12px);
+        display:none;
+        max-width: min(820px, calc(100% - 24px));
+      }
+
+      .kbd{
+        font-family:var(--mono);
+        font-size:12px;
+        padding:2px 6px;
+        border-radius:9px;
+        border:1px solid rgba(255,255,255,.14);
+        background:rgba(255,255,255,.06);
+        color:rgba(255,255,255,.88);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="top">
+        <div class="brand">
+          <h1>Laporan Keuangan</h1>
+          <div class="sub">
+            <span class="pill"><span class="dot acc"></span><span id="periodLabel">Periode: Bulan ini</span></span>
+            <span class="pill"><span class="dot good"></span><span>Pemasukan</span></span>
+            <span class="pill"><span class="dot bad"></span><span>Pengeluaran</span></span>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn subtle" id="btnOpening" type="button">Saldo Awal</button>
+          <button class="btn" id="btnExportCsv" type="button">Export CSV</button>
+          <button class="btn" id="btnExportJson" type="button">Export JSON</button>
+          <button class="btn danger" id="btnReset" type="button">Reset</button>
+          <button class="btn primary" id="btnAdd" type="button">Tambah</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="cardHead">
+            <div>
+              <h2>Ringkasan</h2>
+              <div class="muted" id="summarySub">Saldo awal, pemasukan, dan pengeluaran bulan ini</div>
+            </div>
+            <div class="row" style="justify-content:flex-end; gap:10px; flex-wrap:wrap;">
+              <div class="field" style="min-width: 220px;">
+                <label for="filterMonth">Filter Bulan</label>
+                <input class="input mono" id="filterMonth" type="month" />
+              </div>
+              <div class="field" style="min-width: 240px;">
+                <label for="filterQuery">Cari</label>
+                <input class="input" id="filterQuery" type="search" placeholder="catatan / kategori / jumlah…" />
+              </div>
+            </div>
+          </div>
+          <div class="cardBody">
+            <div class="kpis">
+              <div class="kpi neutral">
+                <div class="label"><span>Saldo Awal</span><span class="tag" id="tagOpeningMode">—</span></div>
+                <div class="value" id="kpiOpening">Rp 0</div>
+                <div class="hint" id="kpiOpeningHint">Awal bulan (manual/otomatis)</div>
+              </div>
+              <div class="kpi good">
+                <div class="label"><span>Total Pemasukan</span><span class="tag">+</span></div>
+                <div class="value" id="kpiIncome">Rp 0</div>
+                <div class="hint" id="kpiIncomeHint">Total pemasukan bulan ini</div>
+              </div>
+              <div class="kpi bad">
+                <div class="label"><span>Total Pengeluaran</span><span class="tag">-</span></div>
+                <div class="value" id="kpiExpense">Rp 0</div>
+                <div class="hint" id="kpiExpenseHint">Total pengeluaran bulan ini</div>
+              </div>
+              <div class="kpi acc">
+                <div class="label"><span>Saldo Akhir</span><span class="tag" id="tagTrend">—</span></div>
+                <div class="value" id="kpiClosing">Rp 0</div>
+                <div class="hint" id="kpiClosingHint">Saldo awal + pemasukan − pengeluaran</div>
+              </div>
+            </div>
+
+            <div class="charts">
+              <div class="chartCard mini">
+                <div class="chartTitle">
+                  <div class="t">Arus Kas Harian</div>
+                  <div class="m" id="cashflowMeta">—</div>
+                </div>
+                <canvas id="cashflowChart" width="900" height="260" aria-label="Grafik arus kas"></canvas>
+              </div>
+              <div class="chartCard donut">
+                <div class="chartTitle">
+                  <div class="t">Komposisi Pengeluaran</div>
+                  <div class="m" id="donutMeta">—</div>
+                </div>
+                <canvas id="donutChart" width="560" height="260" aria-label="Grafik komposisi"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="cardHead">
+            <div>
+              <h2>Insight Cepat</h2>
+              <div class="muted">Sorotan otomatis dari data</div>
+            </div>
+            <div class="muted small"><span class="kbd">Ctrl</span> <span class="kbd">K</span> untuk fokus cari</div>
+          </div>
+          <div class="cardBody">
+            <div class="split">
+              <div class="chartCard">
+                <div class="chartTitle">
+                  <div class="t">Top Kategori</div>
+                  <div class="m">Pengeluaran</div>
+                </div>
+                <div id="topCats" class="small mutedText">—</div>
+              </div>
+              <div class="chartCard">
+                <div class="chartTitle">
+                  <div class="t">Transaksi Terbesar</div>
+                  <div class="m">Periode aktif</div>
+                </div>
+                <div id="largestTxn" class="small mutedText">—</div>
+              </div>
+            </div>
+
+            <div style="height:12px"></div>
+
+            <div class="chartCard">
+              <div class="chartTitle">
+                <div class="t">Catatan</div>
+                <div class="m">Privat (localStorage)</div>
+              </div>
+              <div class="small mutedText">
+                Data tersimpan di browser perangkat ini. Untuk sinkron antar perangkat, butuh backend (mis. Firebase).
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="height:16px"></div>
+
+      <div class="card">
+        <div class="cardHead">
+          <div>
+            <h2>Daftar Transaksi</h2>
+            <div class="muted" id="tableMeta">—</div>
+          </div>
+          <div class="muted small">Klik baris untuk hapus</div>
+        </div>
+        <div class="cardBody">
+          <div class="tableWrap" id="tableWrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:120px">Tanggal</th>
+                  <th style="width:130px">Tipe</th>
+                  <th style="width:180px">Kategori</th>
+                  <th>Catatan</th>
+                  <th class="right" style="width:160px">Jumlah</th>
+                </tr>
+              </thead>
+              <tbody id="tbody"></tbody>
+            </table>
+            <div class="empty" id="emptyState" style="display:none;">Belum ada transaksi. Tambahkan yang pertama untuk melihat laporan.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <dialog id="dlg">
+      <form method="dialog" id="formTxn">
+        <div class="modalHead">
+          <h3>Tambah Transaksi</h3>
+          <button class="btn link" value="cancel" type="submit">Tutup</button>
+        </div>
+        <div class="modalBody">
+          <div class="split">
+            <div class="field">
+              <label for="txnDate">Tanggal</label>
+              <input class="input mono" id="txnDate" type="date" required />
+            </div>
+            <div class="field">
+              <label for="txnType">Tipe</label>
+              <select class="select" id="txnType" required>
+                <option value="expense">Pengeluaran</option>
+                <option value="income">Pemasukan</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="height:10px"></div>
+
+          <div class="split">
+            <div class="field">
+              <label for="txnCategory">Kategori</label>
+              <select class="select" id="txnCategory" required></select>
+            </div>
+            <div class="field">
+              <label for="txnAmount">Jumlah (Rp)</label>
+              <input class="input mono" id="txnAmount" inputmode="numeric" placeholder="contoh: 25000" required />
+            </div>
+          </div>
+
+          <div style="height:10px"></div>
+
+          <div class="field">
+            <label for="txnNote">Catatan</label>
+            <input class="input" id="txnNote" maxlength="80" placeholder="mis. makan siang, beli pulsa, gaji…" />
+          </div>
+
+          <div style="height:12px"></div>
+          <div class="small mutedText">
+            Tips: isi jumlah tanpa titik/koma. Otomatis diformat ke rupiah.
+          </div>
+        </div>
+        <div class="modalFoot">
+          <button class="btn" value="cancel" type="submit">Batal</button>
+          <button class="btn primary" id="btnSave" value="default" type="submit">Simpan</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="dlgOpening">
+      <form method="dialog" id="formOpening">
+        <div class="modalHead">
+          <h3>Atur Saldo Awal Bulan</h3>
+          <button class="btn link" value="cancel" type="submit">Tutup</button>
+        </div>
+        <div class="modalBody">
+          <div class="split">
+            <div class="field">
+              <label for="openingMonth">Bulan</label>
+              <input class="input mono" id="openingMonth" type="month" disabled />
+            </div>
+            <div class="field">
+              <label for="openingAmount">Saldo Awal (Rp)</label>
+              <input class="input mono" id="openingAmount" inputmode="numeric" placeholder="contoh: 1000000" required />
+            </div>
+          </div>
+          <div style="height:12px"></div>
+          <div class="small mutedText" id="openingHelp">—</div>
+        </div>
+        <div class="modalFoot">
+          <button class="btn" id="btnOpeningAuto" type="button">Gunakan Otomatis</button>
+          <button class="btn" value="cancel" type="submit">Batal</button>
+          <button class="btn primary" id="btnOpeningSave" value="default" type="submit">Simpan</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      const STORAGE_KEY = "lux_finance_txns_v1";
+      const OPENING_KEY = "lux_finance_opening_overrides_v1";
+
+      const CATEGORIES = {
+        expense: ["Makanan & Minum", "Transport", "Tagihan", "Belanja", "Kesehatan", "Hiburan", "Pendidikan", "Lainnya"],
+        income: ["Gaji", "Bonus", "Freelance", "Penjualan", "Hadiah", "Lainnya"]
+      };
+
+      const el = (id) => document.getElementById(id);
+      const fmtIDR = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 });
+      const fmtDate = (yyyyMMdd) => {
+        const d = new Date(yyyyMMdd + "T00:00:00");
+        return new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" }).format(d);
+      };
+
+      const state = {
+        txns: [],
+        openingOverrides: {},
+        filterMonth: "",
+        filterQuery: ""
+      };
+
+      function todayYYYYMMDD(){
+        const d = new Date();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${d.getFullYear()}-${m}-${day}`;
+      }
+
+      function monthYYYYMM(d){
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        return `${d.getFullYear()}-${m}`;
+      }
+
+      function monthAdd(yyyyMm, delta){
+        const [y, m] = yyyyMm.split("-").map(Number);
+        const d = new Date(y, (m - 1) + delta, 1);
+        return monthYYYYMM(d);
+      }
+
+      function parseAmount(raw){
+        const clean = String(raw ?? "").replace(/[^\d]/g, "");
+        if (!clean) return null;
+        const n = Number(clean);
+        if (!Number.isFinite(n) || n <= 0) return null;
+        return Math.round(n);
+      }
+
+      function parseNonNegativeAmount(raw){
+        const clean = String(raw ?? "").replace(/[^\d]/g, "");
+        if (clean === "") return null;
+        const n = Number(clean);
+        if (!Number.isFinite(n) || n < 0) return null;
+        return Math.round(n);
+      }
+
+      function uid(){
+        return Math.random().toString(16).slice(2) + "-" + Date.now().toString(16);
+      }
+
+      function loadTxns(){
+        try{
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed
+            .filter(x => x && typeof x === "object")
+            .map(x => ({
+              id: String(x.id || uid()),
+              date: String(x.date || todayYYYYMMDD()),
+              type: x.type === "income" ? "income" : "expense",
+              category: String(x.category || "Lainnya"),
+              note: String(x.note || ""),
+              amount: Number(x.amount || 0)
+            }))
+            .filter(x => Number.isFinite(x.amount) && x.amount >= 0);
+        }catch{
+          return [];
+        }
+      }
+
+      function loadOpeningOverrides(){
+        try{
+          const raw = localStorage.getItem(OPENING_KEY);
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") return {};
+          const out = {};
+          for (const [k, v] of Object.entries(parsed)){
+            if (!/^\d{4}-\d{2}$/.test(k)) continue;
+            const n = Number(v);
+            if (!Number.isFinite(n) || n < 0) continue;
+            out[k] = Math.round(n);
+          }
+          return out;
+        }catch{
+          return {};
+        }
+      }
+
+      function saveAll(){
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.txns));
+        localStorage.setItem(OPENING_KEY, JSON.stringify(state.openingOverrides));
+      }
+
+      function toast(msg){
+        const t = el("toast");
+        t.textContent = msg;
+        t.style.display = "block";
+        clearTimeout(toast._tm);
+        toast._tm = setTimeout(() => { t.style.display = "none"; }, 2200);
+      }
+
+      function seedIfEmpty(){
+        if (state.txns.length) return;
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const sample = [
+          { date: `${y}-${m}-01`, type:"income", category:"Gaji", note:"Gaji bulanan", amount: 4500000 },
+          { date: `${y}-${m}-03`, type:"expense", category:"Makanan & Minum", note:"Belanja mingguan", amount: 225000 },
+          { date: `${y}-${m}-06`, type:"expense", category:"Transport", note:"Bensin", amount: 120000 },
+          { date: `${y}-${m}-10`, type:"expense", category:"Tagihan", note:"Paket data", amount: 85000 },
+          { date: `${y}-${m}-14`, type:"expense", category:"Hiburan", note:"Nonton", amount: 75000 }
+        ];
+        state.txns = sample.map(x => ({ id: uid(), ...x }));
+        saveAll();
+      }
+
+      function setCategoriesForType(type){
+        const sel = el("txnCategory");
+        sel.innerHTML = "";
+        for (const c of CATEGORIES[type]){
+          const opt = document.createElement("option");
+          opt.value = c;
+          opt.textContent = c;
+          sel.appendChild(opt);
+        }
+      }
+
+      function setDefaultFilterMonth(){
+        const m = monthYYYYMM(new Date());
+        state.filterMonth = m;
+        el("filterMonth").value = m;
+      }
+
+      function txnsForMonth(month){
+        return state.txns.filter(t => !month || t.date.slice(0, 7) === month);
+      }
+
+      function txnsForTable(month){
+        const base = txnsForMonth(month);
+        const q = state.filterQuery.trim().toLowerCase();
+        if (!q) return base;
+        return base.filter(t => {
+          const hay = `${t.type} ${t.category} ${t.note} ${t.amount} ${t.date}`.toLowerCase();
+          return hay.includes(q);
+        });
+      }
+
+      function sums(list){
+        let income = 0;
+        let expense = 0;
+        for (const t of list){
+          if (t.type === "income") income += t.amount;
+          else expense += t.amount;
+        }
+        return { income, expense, net: income - expense };
+      }
+
+      function formatTxnType(t){
+        return t === "income" ? "Pemasukan" : "Pengeluaran";
+      }
+
+      function renderTable(list){
+        const sorted = list.slice().sort((a,b) => b.date.localeCompare(a.date) || (b.amount - a.amount));
+        const tbody = el("tbody");
+        tbody.innerHTML = "";
+        const empty = el("emptyState");
+        empty.style.display = sorted.length ? "none" : "block";
+
+        const monthMeta = state.filterMonth || "semua bulan";
+        el("tableMeta").textContent = state.filterQuery
+          ? `${sorted.length} transaksi (hasil pencarian) · ${monthMeta}`
+          : `${sorted.length} transaksi · ${monthMeta}`;
+
+        for (const t of sorted){
+          const tr = document.createElement("tr");
+          tr.tabIndex = 0;
+          tr.style.cursor = "pointer";
+          tr.dataset.id = t.id;
+
+          const tdDate = document.createElement("td");
+          tdDate.className = "mono";
+          tdDate.textContent = fmtDate(t.date);
+
+          const tdType = document.createElement("td");
+          tdType.innerHTML = `<span class="tag">${formatTxnType(t.type)}</span>`;
+
+          const tdCat = document.createElement("td");
+          tdCat.textContent = t.category;
+
+          const tdNote = document.createElement("td");
+          tdNote.textContent = t.note || "—";
+          if (!t.note) tdNote.className = "mutedText";
+
+          const tdAmt = document.createElement("td");
+          tdAmt.className = "right mono " + (t.type === "income" ? "good" : "bad");
+          tdAmt.textContent = (t.type === "income" ? "+" : "−") + " " + fmtIDR.format(t.amount);
+
+          tr.append(tdDate, tdType, tdCat, tdNote, tdAmt);
+          tbody.appendChild(tr);
+        }
+      }
+
+      function getBaseMonth(activeMonth){
+        const months = [];
+        if (activeMonth) months.push(activeMonth);
+        for (const t of state.txns){
+          const m = t.date.slice(0, 7);
+          if (/^\d{4}-\d{2}$/.test(m)) months.push(m);
+        }
+        for (const m of Object.keys(state.openingOverrides)){
+          if (/^\d{4}-\d{2}$/.test(m)) months.push(m);
+        }
+        if (!months.length) return monthYYYYMM(new Date());
+        months.sort();
+        return months[0];
+      }
+
+      function buildMonthCalc(activeMonth){
+        const baseMonth = getBaseMonth(activeMonth);
+        const netCache = new Map();
+        const openCache = new Map();
+        const closeCache = new Map();
+
+        const netFor = (m) => {
+          if (netCache.has(m)) return netCache.get(m);
+          const net = sums(txnsForMonth(m)).net;
+          netCache.set(m, net);
+          return net;
+        };
+
+        const openingFor = (m) => {
+          if (openCache.has(m)) return openCache.get(m);
+          if (Object.prototype.hasOwnProperty.call(state.openingOverrides, m)){
+            const v = state.openingOverrides[m];
+            openCache.set(m, v);
+            return v;
+          }
+          if (m <= baseMonth){
+            openCache.set(m, 0);
+            return 0;
+          }
+          const prev = monthAdd(m, -1);
+          const v = closingFor(prev);
+          openCache.set(m, v);
+          return v;
+        };
+
+        const closingFor = (m) => {
+          if (closeCache.has(m)) return closeCache.get(m);
+          const v = openingFor(m) + netFor(m);
+          closeCache.set(m, v);
+          return v;
+        };
+
+        const openingMode = (m) => Object.prototype.hasOwnProperty.call(state.openingOverrides, m) ? "Manual" : "Otomatis";
+
+        return { baseMonth, openingFor, closingFor, netFor, openingMode };
+      }
+
+      function groupByDayDelta(list){
+        const map = new Map();
+        for (const t of list){
+          const key = t.date;
+          const cur = map.get(key) || 0;
+          const delta = t.type === "income" ? t.amount : -t.amount;
+          map.set(key, cur + delta);
+        }
+        return [...map.entries()]
+          .map(([date, delta]) => ({ date, delta }))
+          .sort((a,b) => a.date.localeCompare(b.date));
+      }
+
+      function buildDailyBalance(opening, list){
+        const deltas = groupByDayDelta(list);
+        let bal = opening;
+        return deltas.map(p => {
+          bal += p.delta;
+          return { date: p.date, balance: bal };
+        });
+      }
+
+      function groupExpenseByCategory(list){
+        const map = new Map();
+        let total = 0;
+        for (const t of list){
+          if (t.type !== "expense") continue;
+          total += t.amount;
+          map.set(t.category, (map.get(t.category) || 0) + t.amount);
+        }
+        const items = [...map.entries()]
+          .map(([category, amount]) => ({ category, amount }))
+          .sort((a,b) => b.amount - a.amount);
+        return { total, items };
+      }
+
+      function paintCashflow(canvas, points){
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0,0,w,h);
+
+        const padX = 14;
+        const padY = 18;
+        const innerW = w - padX*2;
+        const innerH = h - padY*2;
+
+        ctx.globalAlpha = 1;
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = "rgba(255,255,255,.08)";
+        for (let i=0;i<5;i++){
+          const y = padY + (innerH/4)*i;
+          ctx.beginPath();
+          ctx.moveTo(padX, y);
+          ctx.lineTo(w-padX, y);
+          ctx.stroke();
+        }
+
+        if (!points.length){
+          ctx.fillStyle = "rgba(255,255,255,.65)";
+          ctx.font = "700 14px " + getComputedStyle(document.body).fontFamily;
+          ctx.fillText("Belum ada data untuk grafik saldo harian.", padX, padY + 18);
+          return;
+        }
+
+        const minV = Math.min(...points.map(p => p.balance));
+        const maxV = Math.max(...points.map(p => p.balance));
+        const span = Math.max(1, maxV - minV);
+        const stepX = points.length > 1 ? innerW / (points.length - 1) : innerW;
+        const xOf = (i) => padX + i * stepX;
+        const yOf = (v) => padY + (1 - ((v - minV) / span)) * innerH;
+
+        const lineGrad = ctx.createLinearGradient(padX, padY, w - padX, h - padY);
+        lineGrad.addColorStop(0, "rgba(231,195,124,.92)");
+        lineGrad.addColorStop(.55, "rgba(34,211,238,.88)");
+        lineGrad.addColorStop(1, "rgba(47,231,165,.86)");
+
+        ctx.strokeStyle = lineGrad;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let i=0;i<points.length;i++){
+          const x = xOf(i);
+          const y = yOf(points[i].balance);
+          if (i === 0) ctx.moveTo(x,y);
+          else ctx.lineTo(x,y);
+        }
+        ctx.stroke();
+
+        const fillGrad = ctx.createLinearGradient(0, padY, 0, h - padY);
+        fillGrad.addColorStop(0, "rgba(34,211,238,.16)");
+        fillGrad.addColorStop(1, "rgba(0,0,0,.00)");
+        ctx.lineTo(xOf(points.length - 1), h - padY);
+        ctx.lineTo(xOf(0), h - padY);
+        ctx.closePath();
+        ctx.fillStyle = fillGrad;
+        ctx.fill();
+
+        for (let i=0;i<points.length;i++){
+          const x = xOf(i);
+          const y = yOf(points[i].balance);
+          ctx.beginPath();
+          ctx.arc(x, y, 3.3, 0, Math.PI*2);
+          ctx.fillStyle = "rgba(255,255,255,.82)";
+          ctx.fill();
+        }
+      }
+
+      function paintDonut(canvas, breakdown){
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0,0,w,h);
+
+        const cx = w/2;
+        const cy = h/2;
+        const rOuter = Math.min(w,h) * 0.36;
+        const rInner = rOuter * 0.62;
+
+        const total = breakdown.total;
+        if (!total){
+          ctx.fillStyle = "rgba(255,255,255,.65)";
+          ctx.font = "700 14px " + getComputedStyle(document.body).fontFamily;
+          ctx.fillText("Belum ada pengeluaran.", 12, 22);
+          return;
+        }
+
+        const colors = [
+          "rgba(231,195,124,.88)",
+          "rgba(34,211,238,.86)",
+          "rgba(47,231,165,.84)",
+          "rgba(255,211,122,.86)",
+          "rgba(255,77,125,.86)",
+          "rgba(255,255,255,.58)"
+        ];
+
+        let a = -Math.PI/2;
+        for (let i=0;i<breakdown.items.length;i++){
+          const it = breakdown.items[i];
+          const frac = it.amount / total;
+          const da = frac * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(cx,cy);
+          ctx.arc(cx,cy,rOuter,a,a+da);
+          ctx.closePath();
+          ctx.fillStyle = colors[i % colors.length];
+          ctx.fill();
+          a += da;
+        }
+
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.beginPath();
+        ctx.arc(cx, cy, rInner, 0, Math.PI*2);
+        ctx.fill();
+        ctx.globalCompositeOperation = "source-over";
+
+        const grad = ctx.createRadialGradient(cx,cy,rInner,cx,cy,rOuter);
+        grad.addColorStop(0, "rgba(0,0,0,.0)");
+        grad.addColorStop(1, "rgba(0,0,0,.28)");
+        ctx.beginPath();
+        ctx.arc(cx,cy,rOuter,0,Math.PI*2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(255,255,255,.86)";
+        ctx.font = "900 16px " + getComputedStyle(document.body).fontFamily;
+        const text = "Total";
+        const tw = ctx.measureText(text).width;
+        ctx.fillText(text, cx - tw/2, cy - 4);
+        ctx.fillStyle = "rgba(255,255,255,.76)";
+        ctx.font = "800 14px " + getComputedStyle(document.body).fontFamily;
+        const v = fmtIDR.format(total);
+        const vw = ctx.measureText(v).width;
+        ctx.fillText(v, cx - vw/2, cy + 18);
+      }
+
+      function renderInsights(list){
+        const exp = groupExpenseByCategory(list);
+        const top = exp.items.slice(0,4);
+        el("topCats").innerHTML = top.length
+          ? top.map(it => {
+              const pct = exp.total ? Math.round((it.amount / exp.total) * 100) : 0;
+              return `<div style="display:flex; justify-content:space-between; gap:12px; padding:6px 0; border-bottom:1px solid rgba(255,255,255,.06)"><span>${it.category}</span><span class="mono">${pct}%</span></div>`;
+            }).join("")
+          : "Belum ada pengeluaran di bulan ini.";
+
+        const largest = list.slice().sort((a,b) => b.amount - a.amount)[0];
+        if (!largest){
+          el("largestTxn").textContent = "Belum ada transaksi di bulan ini.";
+        }else{
+          el("largestTxn").innerHTML = `
+            <div style="display:flex; flex-direction:column; gap:8px">
+              <div class="tag">${formatTxnType(largest.type)} · ${largest.category}</div>
+              <div class="mono" style="font-size:14px; color:rgba(255,255,255,.88)">${largest.type === "income" ? "+" : "−"} ${fmtIDR.format(largest.amount)}</div>
+              <div class="mutedText small">${fmtDate(largest.date)} · ${largest.note || "Tanpa catatan"}</div>
+            </div>
+          `;
+        }
+      }
+
+      function render(){
+        const month = state.filterMonth;
+        const calc = buildMonthCalc(month);
+
+        const monthTxns = txnsForMonth(month);
+        const { income, expense } = sums(monthTxns);
+        const opening = calc.openingFor(month);
+        const closing = opening + income - expense;
+
+        el("kpiOpening").textContent = fmtIDR.format(opening);
+        el("kpiIncome").textContent = fmtIDR.format(income);
+        el("kpiExpense").textContent = fmtIDR.format(expense);
+        el("kpiClosing").textContent = fmtIDR.format(closing);
+
+        const openingMode = calc.openingMode(month);
+        el("tagOpeningMode").textContent = openingMode;
+        el("tagOpeningMode").style.borderColor = openingMode === "Manual" ? "rgba(231,195,124,.50)" : "rgba(255,255,255,.14)";
+        el("tagOpeningMode").style.background = openingMode === "Manual" ? "rgba(231,195,124,.10)" : "rgba(255,255,255,.06)";
+
+        const period = month ? `${month}` : "Semua";
+        el("periodLabel").textContent = `Periode: ${period}`;
+        el("summarySub").textContent = `Ringkasan untuk ${month || "semua bulan"} · saldo awal bisa manual atau otomatis dari bulan sebelumnya`;
+
+        const diff = closing - opening;
+        const trend = diff >= 0 ? "Naik" : "Turun";
+        el("tagTrend").textContent = trend;
+        el("tagTrend").style.borderColor = diff >= 0 ? "rgba(47,231,165,.45)" : "rgba(255,77,125,.45)";
+        el("tagTrend").style.background = diff >= 0 ? "rgba(47,231,165,.10)" : "rgba(255,77,125,.10)";
+
+        const daily = buildDailyBalance(opening, monthTxns);
+        const swing = daily.reduce((a,p) => a + Math.abs(p.balance), 0);
+        el("cashflowMeta").textContent = daily.length ? `${daily.length} hari · rentang ${fmtIDR.format(Math.max(0, Math.max(...daily.map(x=>x.balance)) - Math.min(...daily.map(x=>x.balance))))}` : "—";
+        paintCashflow(el("cashflowChart"), daily);
+
+        const breakdown = groupExpenseByCategory(monthTxns);
+        el("donutMeta").textContent = breakdown.total ? `${breakdown.items.length} kategori` : "—";
+        paintDonut(el("donutChart"), breakdown);
+
+        renderInsights(monthTxns);
+        renderTable(txnsForTable(month));
+      }
+
+      function addTxn(txn){
+        state.txns.push(txn);
+        saveAll();
+        render();
+      }
+
+      function deleteTxnById(id){
+        const idx = state.txns.findIndex(t => t.id === id);
+        if (idx < 0) return false;
+        state.txns.splice(idx, 1);
+        saveAll();
+        render();
+        return true;
+      }
+
+      function exportJSON(){
+        const month = state.filterMonth;
+        const calc = buildMonthCalc(month);
+        const monthTxns = txnsForMonth(month).slice().sort((a,b) => a.date.localeCompare(b.date) || (a.amount - b.amount));
+        const { income, expense } = sums(monthTxns);
+        const opening = calc.openingFor(month);
+        const closing = opening + income - expense;
+
+        const data = {
+          exportedAt: new Date().toISOString(),
+          month,
+          openingBalance: opening,
+          closingBalance: closing,
+          openingMode: calc.openingMode(month),
+          transactions: monthTxns
+        };
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        downloadBlob(blob, `laporan-keuangan_${month || "semua"}.json`);
+      }
+
+      function exportCSV(){
+        const month = state.filterMonth;
+        const list = txnsForMonth(month).slice().sort((a,b) => a.date.localeCompare(b.date) || (a.amount - b.amount));
+        const rows = [["Tanggal","Tipe","Kategori","Catatan","Jumlah"]];
+        for (const t of list){
+          rows.push([t.date, formatTxnType(t.type), t.category, (t.note || ""), String(t.amount)]);
+        }
+        const csv = rows.map(r => r.map(cell => {
+          const s = String(cell ?? "");
+          if (/[",\n]/.test(s)) return `"${s.replaceAll('"','""')}"`;
+          return s;
+        }).join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+        downloadBlob(blob, `laporan-keuangan_${month || "semua"}.csv`);
+      }
+
+      function downloadBlob(blob, filename){
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        toast("File berhasil diexport.");
+      }
+
+      function openOpeningDialog(){
+        const dlg = el("dlgOpening");
+        const month = state.filterMonth || monthYYYYMM(new Date());
+        const calc = buildMonthCalc(month);
+        const mode = calc.openingMode(month);
+        const opening = calc.openingFor(month);
+
+        el("openingMonth").value = month;
+        el("openingAmount").value = mode === "Manual"
+          ? String(state.openingOverrides[month] ?? opening)
+          : String(opening);
+        el("openingHelp").textContent = mode === "Manual"
+          ? `Saat ini manual: ${fmtIDR.format(opening)}. Kamu bisa ubah atau gunakan otomatis dari bulan sebelumnya.`
+          : `Saat ini otomatis: ${fmtIDR.format(opening)} (diambil dari saldo akhir bulan sebelumnya).`;
+
+        dlg.showModal();
+        setTimeout(() => el("openingAmount").focus(), 0);
+      }
+
+      function bind(){
+        const dlgTxn = el("dlg");
+        const dlgOpening = el("dlgOpening");
+        const btnAdd = el("btnAdd");
+        const btnReset = el("btnReset");
+        const btnExportCsv = el("btnExportCsv");
+        const btnExportJson = el("btnExportJson");
+        const btnOpening = el("btnOpening");
+
+        btnOpening.addEventListener("click", openOpeningDialog);
+
+        btnAdd.addEventListener("click", () => {
+          el("txnDate").value = todayYYYYMMDD();
+          el("txnType").value = "expense";
+          setCategoriesForType("expense");
+          el("txnCategory").value = CATEGORIES.expense[0];
+          el("txnAmount").value = "";
+          el("txnNote").value = "";
+          dlgTxn.showModal();
+        });
+
+        el("txnType").addEventListener("change", (e) => {
+          const type = e.target.value === "income" ? "income" : "expense";
+          setCategoriesForType(type);
+        });
+
+        el("filterMonth").addEventListener("change", (e) => {
+          state.filterMonth = e.target.value || "";
+          render();
+        });
+
+        el("filterQuery").addEventListener("input", (e) => {
+          state.filterQuery = e.target.value || "";
+          render();
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){
+            e.preventDefault();
+            el("filterQuery").focus();
+          }
+          if (e.key === "Escape"){
+            if (dlgTxn.open) dlgTxn.close();
+            if (dlgOpening.open) dlgOpening.close();
+          }
+        });
+
+        el("formTxn").addEventListener("submit", (e) => {
+          const vDate = el("txnDate").value || todayYYYYMMDD();
+          const vType = el("txnType").value === "income" ? "income" : "expense";
+          const vCat = el("txnCategory").value || "Lainnya";
+          const vAmount = parseAmount(el("txnAmount").value);
+          const vNote = (el("txnNote").value || "").trim();
+          if (!vAmount){
+            e.preventDefault();
+            toast("Jumlah tidak valid.");
+            el("txnAmount").focus();
+            return;
+          }
+          addTxn({ id: uid(), date: vDate, type: vType, category: vCat, note: vNote, amount: vAmount });
+          toast("Transaksi tersimpan.");
+        });
+
+        el("formOpening").addEventListener("submit", (e) => {
+          const month = state.filterMonth || monthYYYYMM(new Date());
+          const v = parseNonNegativeAmount(el("openingAmount").value);
+          if (v === null){
+            e.preventDefault();
+            toast("Saldo awal tidak valid.");
+            el("openingAmount").focus();
+            return;
+          }
+          state.openingOverrides[month] = v;
+          saveAll();
+          toast("Saldo awal disimpan.");
+        });
+
+        el("btnOpeningAuto").addEventListener("click", () => {
+          const month = state.filterMonth || monthYYYYMM(new Date());
+          if (Object.prototype.hasOwnProperty.call(state.openingOverrides, month)){
+            delete state.openingOverrides[month];
+            saveAll();
+          }
+          dlgOpening.close();
+          toast("Saldo awal pakai otomatis.");
+          render();
+        });
+
+        el("tbody").addEventListener("click", (e) => {
+          const tr = e.target.closest("tr");
+          if (!tr) return;
+          const id = tr.dataset.id;
+          const ok = confirm("Hapus transaksi ini?");
+          if (!ok) return;
+          if (deleteTxnById(id)) toast("Transaksi dihapus.");
+        });
+
+        el("tbody").addEventListener("keydown", (e) => {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          const tr = e.target.closest("tr");
+          if (!tr) return;
+          e.preventDefault();
+          const id = tr.dataset.id;
+          const ok = confirm("Hapus transaksi ini?");
+          if (!ok) return;
+          if (deleteTxnById(id)) toast("Transaksi dihapus.");
+        });
+
+        btnReset.addEventListener("click", () => {
+          const ok = confirm("Reset semua data transaksi dan saldo awal di perangkat ini?");
+          if (!ok) return;
+          state.txns = [];
+          state.openingOverrides = {};
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem(OPENING_KEY);
+          seedIfEmpty();
+          render();
+          toast("Data direset.");
+        });
+
+        btnExportCsv.addEventListener("click", exportCSV);
+        btnExportJson.addEventListener("click", exportJSON);
+      }
+
+      function init(){
+        state.txns = loadTxns();
+        state.openingOverrides = loadOpeningOverrides();
+        seedIfEmpty();
+        setDefaultFilterMonth();
+        state.filterQuery = "";
+        el("filterQuery").value = "";
+        setCategoriesForType("expense");
+        bind();
+        render();
+      }
+
+      init();
+    </script>
+  </body>
+</html>
